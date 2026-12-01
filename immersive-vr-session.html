@@ -74,6 +74,15 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
       // Checks to see if WebXR is available and, if so, queries a list of
       // XRDevices that are connected to the system.
+      //
+      // Wird am Ender des Scripts aufgerufen.
+      //
+      // Um immersive Teile der Anwendung zu starten ist
+      // zwingend eine Benutzeraktion vorgeschrieben,
+      // deshalb muss es immer solch einen Button geben.
+      //
+      // Darueber wird dann von den Nutzenden
+      // spaeter onRequestSession aufgerufen. 
       function initXR() {
         // Adds a helper button to the page that indicates if any XRDevices are
         // available and let's the user pick between them if there's multiple.
@@ -84,23 +93,53 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         document.querySelector('header').appendChild(xrButton.domElement);
 
         // Is WebXR available on this UA?
+        //
+        // Wenn navigator.xr existiert bzw. ungleich null ist,
+        // dann gibt es eine WebXR-Implementierung im Browser.
         if (navigator.xr) {
           // If the device allows creation of exclusive sessions set it as the
           // target of the 'Enter XR' button.
+          //
+          // Die xr-Komponente besitzt die Methode "xr.isSessionSupported",
+          // die asynchron aufgerufen wird bzw.ein Promise zurueckliefert.
+          //
+          // Es wird dann noch geprueft,
+          // ob eine "immersive-vr"-Session unterstuetzt wird.
+          //
+          // In diesem Fall ist der Button anklickbar ("enabled").
           navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
             xrButton.enabled = supported;
           });
         }
       }
 
+      // Beim WebXRButton wurden zwei Callback-Funktionen installiert.
+
       // Called when the user selects a device to present to. In response we
       // will request an exclusive session from that device.
+      //
+      // Wenn nun der Button betaetigt wird,
+      // wird die Funktion "onRequestSession" gestartet.
+      //
+      // Diese startet asynchron die Methode "xr.requestSession".
+      // Das Promise liefert dann im Erfolgsfall die Session zurueck.
+      //
+      // ".then(onSessionStarted)" ruft die gleichnamige Funktion auf,
+      // diese bekommt, da sie nur einen Parameter erwartet,
+      // automatisch dann den Wert vom Promise,
+      // ohne dass wir den im Code benennen muessen.
+      // 
+      // (requestSession koennte auch spezielle Anforderungen mitgeben,
+      // z. B. zum Hittest oder zum Handtracking.)
       function onRequestSession() {
         return navigator.xr.requestSession('immersive-vr').then(onSessionStarted);
       }
 
       // Called when we've successfully acquired a XRSession. In response we
       // will set up the necessary session state and kick off the frame loop.
+      //
+      // Die "session" wird im Erfolgsfall in der Funktion "onSessionStarted" 
+      // beim Button gespeichert.
       function onSessionStarted(session) {
         // This informs the 'Enter XR' button that the session has started and
         // that it should display 'Exit XR' instead.
@@ -108,7 +147,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
         // Listen for the sessions 'end' event so we can respond if the user
         // or UA ends the session for any reason.
+        //
+        // In der Session können EventListener angelegt werden.
+        // Hier legen wir nur einen für 'end' an.
         session.addEventListener('end', onSessionEnded);
+
+        // // Dann werden die Datenstrukturen: gl, renderer und scene vorbereitet.
 
         // Create a WebGL context to render with, initialized to be compatible
         // with the XRDisplay we're presenting to.
@@ -131,13 +175,32 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         // Get a frame of reference, which is required for querying poses. In
         // this case an 'local' frame of reference means that all poses will
         // be relative to the location where the XRDevice was first detected.
+        //
+        // Zuletzt muss noch der ReferenceSpace angefordert werden,
+        // bevor die Session anlaeuft.
+        // Wieder ueber einen asynchronen Aufruf von "requestReferenceSpace".
+        // Die 3D-Szene kann zum Beispiel relativ zum HMD ("vor der Nase") auftauchen
+        // oder auf dem Boden oder sonstwo.
+        // Die Einstellungen hier koennen dazu fuehren,
+        // dass die Anwendung sich aufhaengt, weil im Hintergrund
+        // z. B. bei "bounded-floor" eine ganze Menge passiert.
         session.requestReferenceSpace('local').then((refSpace) => {
           xrRefSpace = refSpace;
 
           // Inform the session that we're ready to begin drawing.
+          //
+          // Wenn der ReferenceSpace zur Verfuegung steht,
+          // laeuft die Renderloop an,
+          // hier mit "session.requestAnimationFrame(onXRFrame);".
+          // Die Funktion onXRFrame(t, frame) wird pro Frame aufgerufen
+          // und muss aehnlich wie WebGL und Three.js erneut
+          // requestAnimationFrame aufrufen,
+          // damit die Loop nicht endet.
           session.requestAnimationFrame(onXRFrame);
         });
       }
+
+      // Danach sehen wir dann noch die Funktionsaufrufe zum Rendern der Szene.
 
       // Called when the user clicks the 'Exit XR' button. In response we end
       // the session.

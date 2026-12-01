@@ -90,6 +90,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         }
       }
 
+      // 6) In "initGL" werden  3D-Meshes als GLTF-Dateien eingelesen und gesetzt.
+      //
+      // Gehe nun zu input-profiles.html
       function initGL() {
         if (gl)
           return;
@@ -210,6 +213,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           
         }
       }
+
+      // 5) Bei input-tracking.html sehen wir, dass in onXFrame "updateInputSources" aufgerufen wird,
+      // dort werden die Input-Geräte abgerufen und für die Darstellung vorbereitet.
 
       function onXRFrame(t, frame) {
         let session = frame.session;

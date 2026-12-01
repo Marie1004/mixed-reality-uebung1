@@ -122,6 +122,11 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
           // Start up an inline session, which should always be supported on
           // browsers that support WebXR regardless of the available hardware.
+          //
+          // 1)
+          // Zunaechst wird eine inline-Session gestartet,
+          // die in jedem normalen Browser laeuft.
+          // Hier kann man schon 3D-Content (nicht immersiv) darstellen.
           navigator.xr.requestSession('inline').then((session) => {
             inlineSession = session;
             onSessionStarted(session);
@@ -130,6 +135,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         }
       }
 
+      // 2)
+      // Ueber den Button kann dann im naechsten Schritt
+      // die "immersive-vr"-Session gestartet werden. 
       function onRequestSession() {
         return navigator.xr.requestSession('immersive-vr').then((session) => {
           xrButton.setSession(session);
@@ -207,6 +215,15 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
 
       // Called every time a XRSession requests that a new frame be drawn.
+      //
+      // 3)
+      // Die onXRFrame-Funktion kann hier beide Zustaende unterscheiden.
+      // Man kann also in einer WebXR-Anwendung mehrere Sessions starten
+      // z. B. auch AR und VR im Wechsel,
+      // wenn das jeweilige Geraet das unterstuetzt.
+      // Bei input-tracking.html sehen wir, dass in onXFrame "updateInputSources" aufgerufen wird, dort werden die Input-Geräte abgerufen und für die Darstellung vorbereitet. in "initGL" werden  3D-Meshes als GLTF-Dateien eingelesen und gesetzt. 
+      // 
+      // 4) Siehe nun input-tracking.html
       function onXRFrame(t, frame) {
         let session = frame.session;
         // Ensure that we're using the right frame of reference for the session.
