@@ -304,6 +304,18 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           // which XRReferenceSpace is associated with which XRSession.
           if (session.isImmersive) {
             xrImmersiveRefSpace = refSpace;
+
+            // Uebernommen aus immersive-ar-session.html.
+            // Wenn der Reference-Space zurueckgesetzt wird, z. B. durch einen Neustart der Session,
+            // dann wird der Versatz des Reference-Space, also die Position und Orientierung des Reference-Space, zurueckgesetzt.
+            // Das dient dazu, dass die AR-Session wieder auf den Startpunkt zurueckgesetzt wird.
+            xrImmersiveRefSpace.addEventListener('reset', (evt) => {
+              if (evt.transform) {
+                // AR experiences typically should stay grounded to the real world.
+                // If there's a known origin shift, compensate for it here.
+                xrImmersiveRefSpace = xrImmersiveRefSpace.getOffsetReferenceSpace(evt.transform);
+              }
+            });
           } else {
             xrInlineRefSpace = refSpace;
           }
