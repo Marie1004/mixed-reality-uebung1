@@ -231,6 +231,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       // Ueber den AR-Button kann dann im naechsten Schritt
       // die "immersive-ar"-Session gestartet werden. 
       function onRequestARSession() {
+        // Requests an 'immersive-ar' session, which ensures that the users
+        // environment will be visible either via video passthrough or a
+        // transparent display. This may be presented either in a headset or
+        // fullscreen on a mobile device.
         return navigator.xr.requestSession('immersive-ar').then((session) => {
           arButton.setSession(session);
           // Set a flag on the session so we can differentiate it from the
@@ -249,9 +253,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         // Im AR-Modus wird die Skybox ausgeblendet,
         // da sie sonst die reale Umgebung verdeckt.
         // Nur im VR-Modus soll sie zu sehen sein.
-        if(session.isAR) {
+        if (session.isAR) {
           skybox.visible = false;
-        } else {
+        } else if (session.isVR) {
           skybox.visible = true;
         }
 
@@ -322,9 +326,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             arButton.setSession(null);
             skybox.visible = true;
           }
-          
           // Fuer den VR-Button muss entsprechend vrButton.setSession(null) aufgerufen werden.
-          if (event.session.isVR) {
+          else if (event.session.isVR) {
             vrButton.setSession(null);
           }
         }
