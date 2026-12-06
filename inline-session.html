@@ -309,7 +309,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             // Wenn der Reference-Space zurueckgesetzt wird, z. B. durch einen Neustart der Session,
             // dann wird der Versatz des Reference-Space, also die Position und Orientierung des Reference-Space, zurueckgesetzt.
             // Das dient dazu, dass die AR-Session wieder auf den Startpunkt zurueckgesetzt wird.
-            xrImmersiveRefSpace.addEventListener('reset', (evt) => {
+            //
+            // Nicht jede WebXR-Implementierung (z. B. die Polyfill, auf der der
+            // Firefox-Emulator basiert) unterstuetzt Events auf dem Reference Space.
+            // Ohne diese Pruefung bricht die Funktion hier ab und
+            // requestAnimationFrame wird nie aufgerufen -> grauer Bildschirm.
+            if (xrImmersiveRefSpace.addEventListener) xrImmersiveRefSpace.addEventListener('reset', (evt) => {
               if (evt.transform) {
                 // AR experiences typically should stay grounded to the real world.
                 // If there's a known origin shift, compensate for it here.
